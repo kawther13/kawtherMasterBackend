@@ -1,2 +1,11 @@
-package com.pfe.challenge.Repository;public interface ProduitRepository {
+package com.pfe.challenge.Repository;
+
+import com.pfe.challenge.Model.Produit;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface ProduitRepository extends JpaRepository<Produit, Long> {
+    boolean existsByName(String name);
 }
+

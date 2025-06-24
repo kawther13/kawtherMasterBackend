@@ -48,4 +48,7 @@ public class AuthController {
         System.out.println("Received user: " + user);
         return authService.register(user);
     }
+
+
+
 }

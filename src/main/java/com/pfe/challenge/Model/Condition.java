@@ -1,2 +1,53 @@
-package com.pfe.challenge.Model;public class Condition {
-}
+package com.pfe.challenge.Model;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "condition_contrat")
+public class Condition {
+
+
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Long id;
+
+        private String typeContrat;
+        private float prime;
+
+        @ManyToMany
+
+        @JoinTable(
+                name = "condition_produit",
+                joinColumns = @JoinColumn(name = "condition_id"),
+                inverseJoinColumns = @JoinColumn(name = "produit_id")
+        )
+        private List<Produit> produits;
+
+        @ManyToMany
+
+        @JoinTable(
+                name = "condition_pack",
+                joinColumns = @JoinColumn(name = "condition_id"),
+                inverseJoinColumns = @JoinColumn(name = "pack_id")
+        )
+        private List<Pack> packs;
+
+        @ManyToOne
+        @JoinColumn(name = "challenge_id")
+        @JsonIgnore
+        private Challenge challenge;
+    }
+
+
+

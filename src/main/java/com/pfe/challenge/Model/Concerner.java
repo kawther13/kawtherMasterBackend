@@ -1,2 +1,30 @@
-package com.pfe.challenge.Model;public class Concerner {
+package com.pfe.challenge.Model;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Concerner {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+
+    @ManyToMany(mappedBy = "concerners")
+    @JsonBackReference
+    private List<Challenge> challenges = new ArrayList<>();
+
 }

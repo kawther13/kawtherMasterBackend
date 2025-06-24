@@ -1,2 +1,4 @@
-package com.pfe.challenge.Repository;public interface AgentRepository {
+package com.pfe.challenge.Repository;
+
+public interface AgentRepository {
 }

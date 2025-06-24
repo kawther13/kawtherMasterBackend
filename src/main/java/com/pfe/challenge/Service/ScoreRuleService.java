@@ -1,10 +1,10 @@
-package com.pfe.challenge.Repository;
+package com.pfe.challenge.Service;
 
 import com.pfe.challenge.Model.ScoreRule;
 
 import java.util.List;
 
-public interface ScoreRuleRepository {
+public interface ScoreRuleService {
     ScoreRule save(ScoreRule scoreRule);
 
     List<ScoreRule> findAll();
@@ -14,4 +14,6 @@ public interface ScoreRuleRepository {
     ScoreRule update(Long id, ScoreRule scoreRule);
 
     void delete(Long id);
+    List<ScoreRule> getByChallenge(Long challengeId);
+
 }
