@@ -1,7 +1,7 @@
 package com.pfe.challenge.Model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
@@ -12,7 +12,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class RolePalier {
+public class RolePaliers {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,7 +27,7 @@ public class RolePalier {
     private Challenge challenge;
 
     @OneToMany(mappedBy = "rolePalier", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference
+    @JsonBackReference
     private List<PalierClassement> palierClassements = new ArrayList<>();
 
     @OneToMany(mappedBy = "rolePalier", cascade = CascadeType.ALL, orphanRemoval = true)

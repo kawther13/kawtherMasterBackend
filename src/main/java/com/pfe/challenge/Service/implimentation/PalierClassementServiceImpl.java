@@ -1,7 +1,7 @@
 package com.pfe.challenge.Service.implimentation;
 
 import com.pfe.challenge.Model.PalierClassement;
-import com.pfe.challenge.Model.RolePalier;
+import com.pfe.challenge.Model.RolePaliers;
 import com.pfe.challenge.Repository.PalierClassementRepository;
 import com.pfe.challenge.Repository.RolePalierRepository;
 import com.pfe.challenge.Service.PalierClassementService;
@@ -21,7 +21,7 @@ public class PalierClassementServiceImpl implements PalierClassementService {
 
     @Override
     public PalierClassement create(Long rolePalierId, PalierClassement pc) {
-        RolePalier rp = rolePalierRepository.findById(rolePalierId)
+        RolePaliers rp = rolePalierRepository.findById(rolePalierId)
                 .orElseThrow(() -> new RuntimeException("RolePalier not found"));
         pc.setRolePalier(rp);
         return palierClassementRepository.save(pc);

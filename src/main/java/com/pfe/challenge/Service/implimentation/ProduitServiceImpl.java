@@ -68,15 +68,16 @@ public class ProduitServiceImpl implements ProduitService {
     }
 
     @Override
-    @Transactional
+
     public void deleteProduit(Long id) {
         Produit produit = produitRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Produit introuvable"));
 
-        // 🔑 Détacher tous les Packs pour supprimer proprement la jointure
+        // ⚠️ Important : dissocier les packs
         produit.getPacks().clear();
 
-        // Maintenant, supprimer le produit
+        produitRepository.save(produit); // met à jour les relations
         produitRepository.delete(produit);
+
     }
 }

@@ -1,13 +1,16 @@
 package com.pfe.challenge.Controller;
 
 import com.pfe.challenge.Model.Participant;
+import com.pfe.challenge.Model.Participation;
 import com.pfe.challenge.Repository.ParticipantRepository;
+import com.pfe.challenge.Repository.ParticipationRepository;
 import com.pfe.challenge.Service.ParticipantService;
 import com.pfe.challenge.Service.implimentation.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -46,6 +49,14 @@ public class PartcipantControllor {
             return ResponseEntity.badRequest().body("Participant non trouvé.");
         }
     }
+
+
+    @GetMapping
+    public ResponseEntity<List<Participant>> getAllParticipants() {
+        List<Participant> participants = participantRepository.findAll();
+        return ResponseEntity.ok(participants);
+    }
+
 
 
 }

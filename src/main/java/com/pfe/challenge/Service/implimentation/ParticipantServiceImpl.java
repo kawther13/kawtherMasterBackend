@@ -38,8 +38,8 @@ public class ParticipantServiceImpl implements ParticipantService {
         String acceptUrl = "http://localhost:8088/Participant/accept/" + savedP.getId();
         // 3️⃣ Envoyer un mail à l’agent
         String sujet = "Bienvenue";
-        String contenu = "Bonjour " + savedP.getNom() +
-                ", votre mot de passe est : " + savedP.getMotDePasse()
+        String contenu = "Bonjour " + savedP.getNom()+"\n " +"voici votre Login :"+savedP.getEmail()+"\n "+
+                ", votre mot de passe est : " + savedP.getMotDePasse()+"\n "
                 + "Cliquez sur le lien suivant pour accepter votre inscription : \n"
                 + acceptUrl + "\n\n"
                 + "Merci.";

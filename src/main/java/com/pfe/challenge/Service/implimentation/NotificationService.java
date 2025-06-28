@@ -3,7 +3,9 @@ package com.pfe.challenge.Service.implimentation;
 import com.pfe.challenge.Model.Agence;
 import com.pfe.challenge.Model.Challenge;
 import com.pfe.challenge.Model.Concerner;
+import com.pfe.challenge.Model.Participation;
 import com.pfe.challenge.Repository.AgenceRepository;
+import com.pfe.challenge.Repository.ParticipationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -17,50 +19,70 @@ public class NotificationService {
 
     @Autowired
     private AgenceRepository agenceRepository;
-
+    @Autowired
+    private ParticipationRepository participationRepository;
     @Autowired
     private JavaMailSender mailSender;
 
     public void notifyUsersOfNewChallenge(Challenge challenge) {
-        // Vérifie qu'il y a bien des Concerners liés au Challenge
         if (challenge.getConcerners() == null || challenge.getConcerners().isEmpty()) {
-            System.out.println("🚫 Aucun Concerner pour ce Challenge !");
+            System.out.println("🚫 Aucun Concerner !");
             return;
         }
 
-        // Liste des rôles (AGENT, COMMERCANT)
-        List<String> roles = challenge.getConcerners()
-                .stream()
+        // Obtenir tous les rôles concernés (AGENT, COMMERCANT, etc.)
+        List<String> roles = challenge.getConcerners().stream()
                 .map(Concerner::getName)
                 .distinct()
                 .toList();
 
-        // Pour chaque rôle : récupérer les Agences et envoyer
         for (String role : roles) {
+            // Récupérer les agences selon le rôle
             List<Agence> agences = agenceRepository.findByTypeAgence(role);
 
             if (agences.isEmpty()) {
-                System.out.println("🚫 Aucun Agence trouvé pour le rôle : " + role);
+                System.out.println("❗ Aucune agence trouvée pour le rôle : " + role);
+                continue;
             }
 
             for (Agence agence : agences) {
-                envoyerMail(
-                        agence.getMail(),
-                        " Lancement officiel du Challenge",
-                        "Bonjour à toutes et à tous, " + agence.getNom() + ", Nous avons le plaisir de vous informer que le challenge est officiellement lancé !"
-                                +"  \n"
-                                +"\uD83D\uDCC5 Date de début :"+challenge.getDateDebut()+"  \n"+"\uD83D\uDD52 Date de fin :"+challenge.getDateFin()+" \n "+
-                                "Nous comptons sur votre implication et votre enthousiasme pour faire de ce challenge une réussite collective.\n" +
-                                "\n" +
-                                "\n" +
-                                "Bonne chance à toutes et à tous !\n" +
-                                "\n" +
-                                "Bien cordialement,\n" +
-                                "L’équipe Commercial"
-                );
+                // 🔐 Vérifier s’il existe déjà un participant (évite doublons)
+                boolean exists = participationRepository.existsByCodeAgenceAndChallenge(agence.getCodeAgence(), challenge);
+                if (exists) {
+                    System.out.println("⏭ Participant déjà enregistré pour agence : " + agence.getNom());
+                    continue;
+                }
+
+                // ✅ Créer un participant (copie des données agence)
+                Participation participant = new Participation();
+                participant.setCodeAgence(agence.getCodeAgence());
+                participant.setNom(agence.getNom());
+                participant.setEmail(agence.getMail());
+                participant.setTypeAgence(agence.getTypeAgence());
+                participant.setEtat("EN_ATTENTE");
+                participant.setChallenge(challenge);
+                if (agence.getRegion() != null) {
+                    participant.setRegion(agence.getRegion().getName()); // ou .getName() selon ton modèle
+                } else {
+                    participant.setRegion("INCONNUE");
+                }
+                participationRepository.save(participant);
+
+                // 📩 Envoi d’un mail d’acceptation
+                String lien = "http://localhost:8088/participations/accept1/" + participant.getId();
+                String sujet = "🎯 Invitation à participer au challenge : " + challenge.getName();
+                String message = "Bonjour " + participant.getNom() + ",\n\n" +
+                        "Vous êtes invité à participer au challenge suivant :\n" +
+                        "📌 " + challenge.getName() + "\n" +
+                        "📅 Du " + challenge.getDateDebut() + " au " + challenge.getDateFin() + "\n\n" +
+                        "👉 Pour accepter, cliquez sur ce lien : " + lien + "\n\n" +
+                        "Merci et bonne chance !\nL'équipe Commerciale.";
+
+                envoyerMail(participant.getEmail(), sujet, message);
             }
         }
     }
+
 
     public void envoyerMail(String to, String subject, String body) {
         try {

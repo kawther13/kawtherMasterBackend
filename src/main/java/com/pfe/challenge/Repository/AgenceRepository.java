@@ -10,8 +10,13 @@ import java.util.List;
 
 @Repository
 public interface AgenceRepository extends JpaRepository<Agence, Long> {
-    // CRUD de base ok
+
+    // Vérifie si une agence existe par son code
     boolean existsByCodeAgence(int codeAgence);
+
+    // Récupère les agences selon le type (ex: 'AGENT', 'COMMERCANT', etc.)
     @Query("SELECT a FROM Agence a WHERE a.typeAgence = :typeAgence")
     List<Agence> findByTypeAgence(@Param("typeAgence") String typeAgence);
+
+
 }

@@ -2,6 +2,7 @@ package com.pfe.challenge.Service;
 
 import com.pfe.challenge.Model.PalierClassement;
 
+
 import java.util.List;
 
 public interface PalierClassementService {

@@ -1,7 +1,7 @@
 package com.pfe.challenge.Service.implimentation;
 
 import com.pfe.challenge.Model.PalierIntervalle;
-import com.pfe.challenge.Model.RolePalier;
+import com.pfe.challenge.Model.RolePaliers;
 import com.pfe.challenge.Repository.PalierIntervalleRepository;
 import com.pfe.challenge.Repository.RolePalierRepository;
 import com.pfe.challenge.Service.PalierIntervalleService;
@@ -21,7 +21,7 @@ public class PalierIntervalleServiceImpl implements PalierIntervalleService {
 
     @Override
     public PalierIntervalle create(Long rolePalierId, PalierIntervalle pi) {
-        RolePalier rp = rolePalierRepository.findById(rolePalierId)
+        RolePaliers rp = rolePalierRepository.findById(rolePalierId)
                 .orElseThrow(() -> new RuntimeException("RolePalier not found"));
         pi.setRolePalier(rp);
         return palierIntervalleRepository.save(pi);

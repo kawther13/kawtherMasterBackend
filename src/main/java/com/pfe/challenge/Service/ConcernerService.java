@@ -9,4 +9,5 @@ public interface ConcernerService {
     List<Concerner> getAllConcerners();
     Concerner getConcernerById(Long id);
     void deleteConcerner(Long id);
+    public List<Concerner> getConcernersByChallengeId(Long challengeId);
 }

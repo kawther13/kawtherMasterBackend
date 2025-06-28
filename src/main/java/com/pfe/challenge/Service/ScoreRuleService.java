@@ -1,5 +1,6 @@
 package com.pfe.challenge.Service;
 
+
 import com.pfe.challenge.Model.ScoreRule;
 
 import java.util.List;

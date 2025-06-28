@@ -2,7 +2,6 @@ package com.pfe.challenge.Model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -43,21 +42,21 @@ public class Challenge {
         private List<Concerner> concerners = new ArrayList<>();
 
         @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL)
-        @JsonIgnore
+
         private List<SaleTransaction> transactions = new ArrayList<>();
 
 
         @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL, orphanRemoval = true)
-        @JsonIgnore
+
         private List<Condition> condition = new ArrayList<>();
 
         @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL, orphanRemoval = true)
-        @JsonIgnore
+
         private List<ConditionGain> conditionGains = new ArrayList<>();
 
         @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL, orphanRemoval = true)
-        @JsonBackReference
-        private List<RolePalier> rolePaliers = new ArrayList<>();
+
+        private List<RolePaliers> rolePaliers = new ArrayList<>();
 
         @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL, orphanRemoval = true)
         @JsonIgnore

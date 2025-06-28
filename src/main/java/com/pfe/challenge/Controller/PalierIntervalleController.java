@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
 @RestController
 @RequestMapping("/palierIntervalles")
 @CrossOrigin(origins = "http://localhost:4200")
@@ -32,11 +33,4 @@ public class PalierIntervalleController {
     @PutMapping("/{id}")
     public ResponseEntity<PalierIntervalle> update(@PathVariable Long id, @RequestBody PalierIntervalle pi) {
         return ResponseEntity.ok(palierIntervalleService.update(id, pi));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        palierIntervalleService.delete(id);
-        return ResponseEntity.ok().build();
-    }
-}
+    }}

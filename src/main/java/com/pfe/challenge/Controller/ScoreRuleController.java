@@ -1,21 +1,34 @@
 package com.pfe.challenge.Controller;
 
+
 import com.pfe.challenge.Model.Challenge;
 import com.pfe.challenge.Model.ScoreRule;
 import com.pfe.challenge.Repository.ChallengeRepository;
 import com.pfe.challenge.Service.ScoreRuleService;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import com.pfe.challenge.Model.ScoreRule;
+import com.pfe.challenge.Service.ScoreRuleService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+
 @RequestMapping("/scoreRules")
+
+
+
 @CrossOrigin(origins = "http://localhost:4200")
 public class ScoreRuleController {
 
     @Autowired
     private ScoreRuleService scoreRuleService;
+
     @Autowired
     private ChallengeRepository challengeRepository;
     @PostMapping("/{challengeId}")
@@ -43,9 +56,9 @@ public class ScoreRuleController {
     }
 
     @DeleteMapping("/{id}")
-    public String delete(@PathVariable Long id) {
+    public void delete(@PathVariable Long id) {
         scoreRuleService.delete(id);
-        return "ScoreRule supprimé avec succès.";
+
     }
     @GetMapping("/byChallenge/{challengeId}")
     public List<ScoreRule> getByChallenge(@PathVariable Long challengeId) {

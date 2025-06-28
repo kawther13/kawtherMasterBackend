@@ -35,4 +35,8 @@ public class ConcernerServiceImpl implements ConcernerService {
     public void deleteConcerner(Long id) {
         concernerRepository.deleteById(id);
     }
+    @Override
+    public List<Concerner> getConcernersByChallengeId(Long challengeId) {
+        return concernerRepository.findAllByChallengeId(challengeId);
+    }
 }

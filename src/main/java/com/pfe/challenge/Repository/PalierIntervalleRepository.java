@@ -10,5 +10,10 @@ import java.util.List;
 public interface PalierIntervalleRepository extends JpaRepository<PalierIntervalle, Long> {
 
 
+
     List<PalierIntervalle> findByRolePalierId(Long rolePalierId);
 }
+
+
+
+

@@ -3,12 +3,13 @@ package com.pfe.challenge.Controller;
 import com.pfe.challenge.Model.Agence;
 import com.pfe.challenge.Service.AgenceService;
 import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/agences")
+@RequestMapping("/agences") // ✅ Un seul RequestMapping
 @CrossOrigin(origins = "http://localhost:4200")
 public class AgenceController {
 
@@ -34,8 +35,6 @@ public class AgenceController {
     public Agence getAgenceById(@PathVariable Long id) {
         return agenceService.getAgenceById(id);
     }
-
-
 
     @DeleteMapping("/{id}")
     public String deleteAgence(@PathVariable Long id) {

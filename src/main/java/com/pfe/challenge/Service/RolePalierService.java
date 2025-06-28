@@ -1,20 +1,21 @@
 package com.pfe.challenge.Service;
 
-import com.pfe.challenge.Model.RolePalier;
+
+import com.pfe.challenge.Model.RolePaliers;
 
 import java.util.List;
 
 public interface RolePalierService {
 
-    RolePalier create(Long challengeId, RolePalier rolePalier);
+    RolePaliers create(Long challengeId, RolePaliers rolePalier);
 
-    List<RolePalier> getByChallenge(Long challengeId);
+    List<RolePaliers> getByChallenge(Long challengeId);
 
-    RolePalier getById(Long id);
+    RolePaliers getById(Long id);
 
-    RolePalier update(Long id, RolePalier rolePalier);
+    RolePaliers update(Long id, RolePaliers rolePalier);
 
     void delete(Long id);
 
-    RolePalier saveDetails(Long rolePalierId, RolePalier details);
+    RolePaliers saveDetails(Long rolePalierId, RolePaliers details);
 }

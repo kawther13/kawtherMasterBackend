@@ -2,6 +2,7 @@ package com.pfe.challenge.Service;
 
 import com.pfe.challenge.Model.PalierIntervalle;
 
+
 import java.util.List;
 
 public interface PalierIntervalleService {

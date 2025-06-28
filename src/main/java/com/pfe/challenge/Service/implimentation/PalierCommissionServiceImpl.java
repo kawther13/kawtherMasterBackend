@@ -1,7 +1,7 @@
 package com.pfe.challenge.Service.implimentation;
 
 import com.pfe.challenge.Model.PalierCommission;
-import com.pfe.challenge.Model.RolePalier;
+import com.pfe.challenge.Model.RolePaliers;
 import com.pfe.challenge.Repository.PalierCommissionRepository;
 import com.pfe.challenge.Repository.RolePalierRepository;
 import com.pfe.challenge.Service.PalierCommissionService;
@@ -20,7 +20,7 @@ public class PalierCommissionServiceImpl implements PalierCommissionService {
 
     @Override
     public PalierCommission create(Long rolePalierId, PalierCommission commission) {
-        RolePalier rp = rolePalierRepository.findById(rolePalierId)
+        RolePaliers rp = rolePalierRepository.findById(rolePalierId)
                 .orElseThrow(() -> new RuntimeException("RolePalier not found"));
         commission.setRolePalier(rp);
         return commissionRepository.save(commission);

@@ -19,26 +19,27 @@ public class RolePalierServiceImpl implements RolePalierService {
     private ChallengeRepository challengeRepository;
 
     @Override
-    public RolePalier create(Long challengeId, RolePalier rolePalier) {
+    public RolePaliers create(Long challengeId, RolePaliers rolePalier) {
         Challenge challenge = challengeRepository.findById(challengeId)
                 .orElseThrow(() -> new RuntimeException("Challenge not found"));
         rolePalier.setChallenge(challenge);
-        return rolePalierRepository.save(rolePalier);
+        return rolePalierRepository.save(rolePalier); // Return the saved entity
+        // Instead of returning null
     }
 
     @Override
-    public List<RolePalier> getByChallenge(Long challengeId) {
+    public List<RolePaliers> getByChallenge(Long challengeId) {
         return rolePalierRepository.findByChallengeId(challengeId);
     }
 
     @Override
-    public RolePalier getById(Long id) {
+    public RolePaliers getById(Long id) {
         return rolePalierRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("RolePalier not found"));
     }
 
     @Override
-    public RolePalier update(Long id, RolePalier rolePalier) {
+    public RolePaliers update(Long id, RolePaliers rolePalier) {
         rolePalier.setId(id);
         return rolePalierRepository.save(rolePalier);
     }
@@ -49,8 +50,8 @@ public class RolePalierServiceImpl implements RolePalierService {
     }
 
     @Override
-    public RolePalier saveDetails(Long rolePalierId, RolePalier details) {
-        RolePalier rp = rolePalierRepository.findById(rolePalierId)
+    public RolePaliers saveDetails(Long rolePalierId, RolePaliers details) {
+        RolePaliers rp = rolePalierRepository.findById(rolePalierId)
                 .orElseThrow(() -> new RuntimeException("RolePalier not found"));
 
         rp.getPalierClassements().clear();

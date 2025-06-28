@@ -23,6 +23,6 @@ public class PalierCommission {
 
     @ManyToOne
     @JoinColumn(name = "role_palier_id")
-    @JsonIgnoreProperties("challenge")
-    private RolePalier rolePalier;
+    @JsonIgnore
+    private RolePaliers rolePalier;
 }

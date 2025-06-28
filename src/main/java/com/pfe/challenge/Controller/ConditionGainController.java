@@ -8,12 +8,15 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+
 @RequestMapping("/conditionGains")
+
 @CrossOrigin(origins = "http://localhost:4200")
 public class ConditionGainController {
 
     @Autowired
     private ConditionGainService conditionGainService;
+
 
     @PostMapping("/{challengeId}")
     public ConditionGain addConditionGain(@PathVariable Long challengeId, @RequestBody ConditionGain conditionGain) {
@@ -35,3 +38,6 @@ public class ConditionGainController {
         return conditionGainService.getConditionGainsByChallenge(challengeId);
     }
 }
+
+    // Get all
+

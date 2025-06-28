@@ -8,13 +8,18 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController
+
 @RequestMapping("/palierClassements")
 @CrossOrigin(origins = "http://localhost:4200")
+
+
+@RestController
+
 public class PalierClassementController {
 
     @Autowired
     private PalierClassementService palierClassementService;
+
 
     @PostMapping("/{rolePalierId}")
     public ResponseEntity<PalierClassement> create(@PathVariable Long rolePalierId, @RequestBody PalierClassement pc) {
@@ -26,19 +31,25 @@ public class PalierClassementController {
         return ResponseEntity.ok(palierClassementService.getByRolePalier(rolePalierId));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<PalierClassement> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(palierClassementService.getById(id));
-    }
+
 
     @PutMapping("/{id}")
     public ResponseEntity<PalierClassement> update(@PathVariable Long id, @RequestBody PalierClassement pc) {
         return ResponseEntity.ok(palierClassementService.update(id, pc));
     }
 
+
+
+
+
+
+    // Supprimer par ID
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         palierClassementService.delete(id);
         return ResponseEntity.ok().build();
-    }
-}
+
+
+
+}}

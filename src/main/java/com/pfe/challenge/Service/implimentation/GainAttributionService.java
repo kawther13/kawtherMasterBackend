@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class GainAttributionService {
@@ -37,12 +36,12 @@ public class GainAttributionService {
 
         List<Condition> conditions = conditionRepo.findByChallengeId(challengeId);
         List<ScoreRule> scoreRules = scoreRuleRepo.findByChallengeId(challengeId);
-        List<RolePalier> rolePaliers = rolePalierRepo.findByChallengeId(challengeId);
+        List<RolePaliers> rolePaliers = rolePalierRepo.findByChallengeId(challengeId);
 
         List<ListeGainAgent> agentGains = agentRepo.findByChallengeId(challengeId);
         List<ListeGainCommercial> commercialGains = commercialRepo.findByChallengeId(challengeId);
 
-        for (RolePalier rolePalier : rolePaliers) {
+        for (RolePaliers rolePalier : rolePaliers) {
 
             String role = rolePalier.getRole();
             String typeGain = rolePalier.getTypeGain();

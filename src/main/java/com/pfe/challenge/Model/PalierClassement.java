@@ -1,16 +1,16 @@
 package com.pfe.challenge.Model;
 
+
 import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
-
 @Entity
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+
 public class PalierClassement {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,6 +21,14 @@ public class PalierClassement {
 
     @ManyToOne
     @JoinColumn(name = "role_palier_id")
-    @JsonBackReference
-    private RolePalier rolePalier;
+    @JsonIgnore
+    private RolePaliers rolePalier;
+
+    public RolePaliers getRolePalier() {
+        return rolePalier;
+    }
+
+    public void setRolePalier(RolePaliers rolePalier) {
+        this.rolePalier = rolePalier;
+    }
 }
