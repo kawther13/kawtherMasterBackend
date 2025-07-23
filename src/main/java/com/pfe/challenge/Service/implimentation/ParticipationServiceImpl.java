@@ -21,7 +21,7 @@ public class ParticipationServiceImpl implements ParticipationService {
     public List<Participation> getAgentsAcceptes(Long challengeId) {
         return participantRepository.findByChallengeIdAndEtat(challengeId, "ACCEPTE")
                 .stream()
-                .filter(p -> "AGENT".equalsIgnoreCase(p.getTypeAgence()))
+                .filter(p -> "AGENT".equalsIgnoreCase(p.getRole()))
                 .collect(Collectors.toList());
     }
 
@@ -30,7 +30,7 @@ public class ParticipationServiceImpl implements ParticipationService {
     public List<Participation> getCommercantsAcceptes(Long challengeId) {
         return participantRepository.findByChallengeIdAndEtat(challengeId, "ACCEPTE")
                 .stream()
-                .filter(p -> "COMMERCANT".equalsIgnoreCase(p.getTypeAgence()))
+                .filter(p -> "SALARIE".equalsIgnoreCase(p.getRole()))
                 .collect(Collectors.toList());
     }
     @Override

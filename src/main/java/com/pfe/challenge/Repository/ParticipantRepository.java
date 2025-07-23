@@ -9,10 +9,12 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 
 @Repository
 public interface ParticipantRepository extends JpaRepository<Participant, Long> {
-
+    Optional<Participant> findByCodePar(String codePar);
+    List<Participant> findByRole(String role);
 
 }

@@ -6,13 +6,18 @@ import com.pfe.challenge.Repository.ConcernerRepository;
 import com.pfe.challenge.Service.ChallengeService;
 import com.pfe.challenge.Service.ConcernerService;
 import com.pfe.challenge.Service.implimentation.NotificationService;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+
 import java.util.List;
 import java.util.stream.Collectors;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 @RestController
 @RequestMapping("/challenges")
 @CrossOrigin(origins = "http://localhost:4200")
@@ -33,20 +38,26 @@ public class ChallengeController {
 
     @PostMapping
     public Challenge saveChallenge(@RequestBody Challenge challenge) {
-        List<Concerner> attachedConcerners = challenge.getConcerners().stream()
+       /**List<Concerner> attachedConcerners = challenge.getConcerners().stream()
                 .map(c -> concernerRepository.findById(c.getId()).orElseThrow())
                 .collect(Collectors.toList());
-        challenge.setConcerners(attachedConcerners);
-        Challenge saved = challengeRepository.save(challenge);
-        notificationService.notifyUsersOfNewChallenge(saved);
+        challenge.setConcerners(attachedConcerners);**/
+       /** Challenge saved = challengeRepository.save(challenge);*/
+        Challenge saved =challengeService.saveChallenge(challenge);
+        /** notificationService.notifyUsersOfNewChallenge(saved);*/
         return saved;
     }
 
 
 
     @GetMapping
-    public List<Challenge> getAllChallenges() {
-        return challengeService.getAllChallenges();
+    public Page<Challenge> getAllChallenges(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy
+    ) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
+        return challengeService.getAllChallenges(pageable);
     }
 
     @GetMapping("/{id}")

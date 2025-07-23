@@ -30,7 +30,7 @@ public class Challenge {
 
         // ✅ On garde ce qu'on veut exposer
         @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL, orphanRemoval = true)
-        // coupe le retour du parent dans chaque ScoreRule
+
         private List<ScoreRule> scorerule = new ArrayList<>();
 
         @ManyToMany
@@ -56,9 +56,13 @@ public class Challenge {
 
         @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL, orphanRemoval = true)
 
-        private List<RolePaliers> rolePaliers = new ArrayList<>();
+        private List<Participation> participations = new ArrayList<>();
 
         @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL, orphanRemoval = true)
+
+        private List<RolePaliers> rolePaliers = new ArrayList<>();
+
+       /** @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL, orphanRemoval = true)
         @JsonIgnore
         private List<ListeGainAgent> listeGainAgents = new ArrayList<>();
 
@@ -72,5 +76,5 @@ public class Challenge {
 
         @OneToMany(mappedBy = "challenge", cascade = CascadeType.ALL, orphanRemoval = true)
         @JsonIgnore
-        private List<ListeGainChefAgence> listeGainChefAgences = new ArrayList<>();
+        private List<ListeGainChefAgence> listeGainChefAgences = new ArrayList<>();*/
     }

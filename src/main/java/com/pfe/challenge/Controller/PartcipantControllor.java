@@ -25,38 +25,32 @@ public class PartcipantControllor {
     @Autowired
     private ParticipantRepository participantRepository;
     @PostMapping
-    public ResponseEntity<Participant> ajouterAgent(@RequestBody Participant P) {
+    public ResponseEntity<Participant> ajouterPartcipant(@RequestBody Participant P) {
         Participant nouveau = participantService.ajouterparticipant(P);
         return ResponseEntity.ok(nouveau);
     }
 
     @GetMapping("/accept/{id}")
     public ResponseEntity<String> accepterParticipant(@PathVariable Long id) {
-        Optional<Participant> optional = participantRepository.findById(id);
-
-        if (optional.isPresent()) {
-            Participant participant = optional.get();
-            participant.setEtat("ACCEPTE");
-            participantRepository.save(participant);
-
-            // 🚀 Notifier l’admin (exemple : envoyer un mail à l’admin)
-            String sujet = "Un participant a accepté son inscription";
-            String contenu = "Le participant " + participant.getNom() + " a accepté son inscription.";
-            notificationService.envoyerMailauth("kawtherammar50@gmail.com", sujet, contenu);
-
-            return ResponseEntity.ok("Merci, votre inscription est confirmée !");
-        } else {
-            return ResponseEntity.badRequest().body("Participant non trouvé.");
-        }
+        return participantService.accepterParticipant(id);
     }
 
 
     @GetMapping
     public ResponseEntity<List<Participant>> getAllParticipants() {
-        List<Participant> participants = participantRepository.findAll();
-        return ResponseEntity.ok(participants);
+        return ResponseEntity.ok(participantService.getAllParticipants());
     }
-
-
-
+    @PutMapping("/{id}")
+    public ResponseEntity<Participant> updateParticipant(@PathVariable Long id, @RequestBody Participant updated) {
+        return participantService.updateParticipant(id, updated);
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteParticipant(@PathVariable Long id) {
+        participantService.deleteParticipant(id);
+        return ResponseEntity.noContent().build();
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<Participant> getParticipantById(@PathVariable Long id) {
+        return ResponseEntity.ok(participantService.getParticipantById(id));
+    }
 }

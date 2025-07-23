@@ -5,6 +5,7 @@ import com.pfe.challenge.Model.RolePaliers;
 
 import com.pfe.challenge.Service.RolePalierService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,11 +19,12 @@ public class RolePalierController {
 
     @Autowired
     private RolePalierService rolePalierService;
-    @PostMapping(value = "/{challengeId}", consumes = "application/json", produces = "application/json")
+    @PostMapping(value = "/{challengeId}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> create(@PathVariable Long challengeId, @RequestBody RolePaliers rolePalier) {
         return ResponseEntity.ok(rolePalierService.create(challengeId, rolePalier));
-        // Instead of just returning the input rolePalier
+
     }
+
 
     @GetMapping("/byChallenge/{challengeId}")
     public ResponseEntity<List<RolePaliers>> getByChallenge(@PathVariable Long challengeId) {

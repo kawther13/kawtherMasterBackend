@@ -24,6 +24,7 @@ public class Region {
     private String name;
     @OneToMany(mappedBy = "region", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
-    private List<Agence> agences = new ArrayList<>();
+    private List<Participant> participants = new ArrayList<>();
+
 
 }

@@ -10,227 +10,126 @@ import java.util.*;
 @Service
 public class GainAttributionService {
 
-    @Autowired private ChallengeRepository challengeRepo;
-    @Autowired private ConditionRepository conditionRepo;
-    @Autowired private ScoreRuleRepository scoreRuleRepo;
-    @Autowired private RolePalierRepository rolePalierRepo;
+    @Autowired private RolePalierRepository rolePalierRepository;
+    @Autowired private ChallengeRepository challengeRepository;
 
-    @Autowired private ListeGainAgentRepository agentRepo;
-    @Autowired private ListeGainCommercialRepository commercialRepo;
-    @Autowired private ListeGainChefAgenceRepository chefAgenceRepo;
-    @Autowired private ListeGainChefRegionRepository chefRegionRepo;
+    @Autowired private ListeGagnantAgentRepository agentRepository;
+    @Autowired private ListeGagnantSalarieRepository salarieRepository;
+    @Autowired private ListeGagnantChefAgenceRepository chefAgenceRepository;
+    @Autowired private ListeGagnantChefRegionRepository chefRegionRepository;
 
-    @Autowired private GainAgentRepository gainAgentRepo;
-    @Autowired private GainCommercialRepository gainCommercialRepo;
-    @Autowired private GainChefAgenceRepository gainChefAgenceRepo;
-    @Autowired private GainChefRegionRepository gainChefRegionRepo;
-
-    @Autowired private PalierClassementRepository palierClassementRepo;
-    @Autowired private PalierIntervalleRepository palierIntervalleRepo;
-    @Autowired private PalierCommissionRepository palierCommissionRepo;
-
-    public void executerGainPourChallenge(Long challengeId) {
-
-        Challenge challenge = challengeRepo.findById(challengeId)
+    @Autowired private GainAgentRepository gainAgentRepository;
+    @Autowired private GainSalarieRepository gainSalarieRepository;
+    @Autowired private GainChefAgenceRepository gainChefAgenceRepository;
+    @Autowired private GainChefRegionRepository gainChefRegionRepository;
+    @Autowired
+    private GagnantService gagnantService;
+    public void attribuerGainsParRole(Long challengeId) {
+        Challenge challenge = challengeRepository.findById(challengeId)
                 .orElseThrow(() -> new RuntimeException("Challenge non trouvé"));
+        gagnantService.enregistrerGagnants(challenge.getName());
+        gainAgentRepository.deleteByChallengeId(challengeId);
+        gainSalarieRepository.deleteByChallengeId(challengeId);
+        gainChefAgenceRepository.deleteByChallengeId(challengeId);
+        gainChefRegionRepository.deleteByChallengeId(challengeId);
+        List<RolePaliers> roles = rolePalierRepository.findByChallengeId(challengeId);
 
-        List<Condition> conditions = conditionRepo.findByChallengeId(challengeId);
-        List<ScoreRule> scoreRules = scoreRuleRepo.findByChallengeId(challengeId);
-        List<RolePaliers> rolePaliers = rolePalierRepo.findByChallengeId(challengeId);
-
-        List<ListeGainAgent> agentGains = agentRepo.findByChallengeId(challengeId);
-        List<ListeGainCommercial> commercialGains = commercialRepo.findByChallengeId(challengeId);
-
-        for (RolePaliers rolePalier : rolePaliers) {
-
+        for (RolePaliers rolePalier : roles) {
             String role = rolePalier.getRole();
             String typeGain = rolePalier.getTypeGain();
 
-            Map<Object, Integer> scores = new HashMap<>();
-            Map<Object, Double> primes = new HashMap<>();
+            if (role.equals("AGENT")) {
+                List<ListeGagnantAgent> agents = agentRepository.findByChallengeId(challengeId);
+                for (ListeGagnantAgent g : agents) {
+                    double gain = calculerGainSelonType(g.getRang(), g.getScore(), g.getTotalPrime(), typeGain, rolePalier);
+                    GainAgent ga = new GainAgent(null, g.getCodePar(), g.getNombreContrats(), g.getTotalPrime(), g.getScore(),
+                            g.getEmail(), g.getNom(), g.getAgence(), g.getRegion(), g.getChallengeId(), g.getRang(), gain);
 
-            // === Préparation des scores & primes ===
-            if ("AGENT".equalsIgnoreCase(role)) {
-                for (ListeGainAgent gain : agentGains) {
-                    if (!matchesCondition(gain.getTypeContrat(), gain.getPrime(), gain.getPacks(), gain.getProduits(), conditions)) continue;
-                    int score = calculerScore(gain.getPacks(), gain.getTypeContrat(), gain.getPrime(), scoreRules);
-                    scores.put(gain, score);
-                    primes.put(gain, gain.getPrime());
-                }
-            }
-            else if ("COMMERCANT".equalsIgnoreCase(role)) {
-                for (ListeGainCommercial gain : commercialGains) {
-                    if (!matchesCondition(gain.getTypeContrat(), gain.getPrime(), gain.getPacks(), gain.getProduits(), conditions)) continue;
-                    int score = calculerScore(gain.getPacks(), gain.getTypeContrat(), gain.getPrime(), scoreRules);
-                    scores.put(gain, score);
-                    primes.put(gain, gain.getPrime());
-                }
-            }
-           /* else if ("CHEF_AGENCE".equalsIgnoreCase(role)) {
-                Map<String, List<ListeGainCommercial>> byAgence = commercialGains.stream()
-                        .filter(g -> matchesCondition(g.getTypeContrat(), g.getPrime(), g.getPacks(), g.getProduits(), conditions))
-                        .collect(Collectors.groupingBy(ListeGainCommercial::getNameAgence));
-
-                for (Map.Entry<String, List<ListeGainCommercial>> entry : byAgence.entrySet()) {
-                    int total = 0; double prime = 0;
-                    for (ListeGainCommercial g : entry.getValue()) {
-                        total += calculerScore(g.getPacks(), g.getTypeContrat(), g.getPrime(), scoreRules);
-                        prime += g.getPrime();
-                    }
-                    scores.put(entry.getKey(), total);
-                    primes.put(entry.getKey(), prime);
+                    gainAgentRepository.save(ga);
                 }
 
-            }*/
-            else if ("CHEF_REGION".equalsIgnoreCase(role)) {
-                Map<String, List<Object[]>> byRegion = new HashMap<>();
-                agentGains.stream()
-                        .filter(a -> matchesCondition(a.getTypeContrat(), a.getPrime(), a.getPacks(), a.getProduits(), conditions))
-                        .forEach(a -> byRegion
-                                .computeIfAbsent(a.getNomRegion(), k -> new ArrayList<>())
-                                .add(new Object[]{a.getPacks(), a.getTypeContrat(), a.getPrime()}));
+            } else if (role.equals("SALARIE")) {
+                List<ListeGagnantSalarie> salaries = salarieRepository.findByChallengeId(challengeId);
+                System.out.println((salaries));
+                for (ListeGagnantSalarie g : salaries) {
+                    double gain = calculerGainSelonType(g.getRang(), g.getScore(), g.getTotalPrime(), typeGain, rolePalier);
+                    GainSalarie gs = new GainSalarie(null, g.getCodePar(), g.getNombreContrats(), g.getTotalPrime(), g.getScore(),
+                            g.getEmail(), g.getNom(), g.getAgence(), g.getRegion(), g.getChallengeId(), g.getRang(), gain);
+                    gainSalarieRepository.save(gs);
+                }
 
-                commercialGains.stream()
-                        .filter(c -> matchesCondition(c.getTypeContrat(), c.getPrime(), c.getPacks(), c.getProduits(), conditions))
-                        .forEach(c -> byRegion
-                                .computeIfAbsent(c.getNomRegion(), k -> new ArrayList<>())
-                                .add(new Object[]{c.getPacks(), c.getTypeContrat(), c.getPrime()}));
+            } else if (role.equals("CHEF_AGENCE")) {
+                List<ListeGagnantChefAgence> chefs = chefAgenceRepository.findByChallengeId(challengeId);
+                for (ListeGagnantChefAgence g : chefs) {
+                    double gain = calculerGainSelonType(g.getRang(), g.getScore(), g.getTotalPrime(), typeGain, rolePalier);
+                    GainChefAgence gc = new GainChefAgence(null, g.getCodePar(), g.getNombreContrats(), g.getTotalPrime(), g.getScore(),
+                            g.getEmail(), g.getNom(), g.getAgence(), g.getRegion(), g.getChallengeId(), g.getRang(), gain);
+                    gainChefAgenceRepository.save(gc);
+                }
 
-                for (Map.Entry<String, List<Object[]>> entry : byRegion.entrySet()) {
-                    int totalScore = 0; double totalPrime = 0;
-                    for (Object[] tuple : entry.getValue()) {
-                        String packs = (String) tuple[0];
-                        String typeContrat = (String) tuple[1];
-                        Double prime = (Double) tuple[2];
-                        totalScore += calculerScore(packs, typeContrat, prime, scoreRules);
-                        totalPrime += prime;
-                    }
-                    scores.put(entry.getKey(), totalScore);
-                    primes.put(entry.getKey(), totalPrime);
+            } else if (role.equals("CHEF_REGION")) {
+                List<ListeGagnantChefRegion> chefs = chefRegionRepository.findByChallengeId(challengeId);
+                for (ListeGagnantChefRegion g : chefs) {
+                    double gain = calculerGainSelonType(g.getRang(), g.getScore(), g.getTotalPrime(), typeGain, rolePalier);
+                    GainChefRegion gr = new GainChefRegion(null, g.getCodePar(), g.getNombreContrats(), g.getTotalPrime(), g.getScore(),
+                            g.getEmail(), g.getNom(), g.getAgence(), g.getRegion(), g.getChallengeId(), g.getRang(), gain);
+                    gainChefRegionRepository.save(gr);
                 }
             }
-
-            // === Classement des scores ===
-            List<Map.Entry<Object, Integer>> sorted = scores.entrySet().stream()
-                    .sorted(Map.Entry.<Object, Integer>comparingByValue().reversed())
-                    .toList();
-
-            int rang = 1, index = 0;
-
-            // === Attribution gain selon type ===
-            switch (typeGain.toLowerCase()) {
-                case "classement":
-                    List<PalierClassement> classements = palierClassementRepo.findByRolePalierId(rolePalier.getId());
-                    for (PalierClassement palier : classements) {
-                        for (int i = 0; i < palier.getNbr() && index < sorted.size(); i++) {
-                            var entry = sorted.get(index++);
-                            saveFinalGain(entry.getKey(), role, entry.getValue(), rang++, palier.getMontant(), challenge);
-                        }
-                    }
-                    break;
-
-                case "intervalle":
-                    List<PalierIntervalle> intervalles = palierIntervalleRepo.findByRolePalierId(rolePalier.getId());
-                    for (var entry : sorted) {
-                        double montant = 0;
-                        for (PalierIntervalle p : intervalles) {
-                            if (entry.getValue() >= p.getMin() && entry.getValue() <= p.getMax()) {
-                                montant = p.getMontant();
-                                break;
-                            }
-                        }
-                        saveFinalGain(entry.getKey(), role, entry.getValue(), rang++, montant, challenge);
-                    }
-                    break;
-
-                case "commission":
-                    List<PalierCommission> commissions = palierCommissionRepo.findByRolePalierId(rolePalier.getId());
-                    for (var entry : sorted) {
-                        Object key = entry.getKey();
-                        double prime = primes.get(key);
-                        double montant = 0;
-                        for (PalierCommission p : commissions) {
-                            if (prime >= p.getMin() && prime <= p.getMax()) {
-                                montant = prime * p.getPourcentage() / 100.0;
-                                break;
-                            }
-                        }
-                        saveFinalGain(key, role, entry.getValue(), rang++, montant, challenge);
-                    }
-                    break;
-
-                default:
-                    throw new RuntimeException("Type de gain inconnu : " + typeGain);
-            }
-        }
-
-        System.out.println("✅ Attribution terminée pour Challenge ID = " + challengeId);
-    }
-
-
-    private void saveFinalGain(Object source, String role, int score, int rang, double montant, Challenge challenge) {
-        if ("AGENT".equalsIgnoreCase(role)) {
-            ListeGainAgent g = (ListeGainAgent) source;
-            GainAgent res = new GainAgent(null, g.getNameSale(), g.getNomRegion(), rang, score, montant, challenge);
-            gainAgentRepo.save(res);
-        } else if ("COMMERCANT".equalsIgnoreCase(role)) {
-            ListeGainCommercial g = (ListeGainCommercial) source;
-            GainCommercial res = new GainCommercial(null, g.getNameSale(), g.getNomRegion(), rang, score, montant, challenge);
-            gainCommercialRepo.save(res);
-        } else if ("CHEF_AGENCE".equalsIgnoreCase(role)) {
-            String nomAgence = (String) source;
-            GainChefAgence res = new GainChefAgence(null, nomAgence, rang, score, montant, challenge);
-            gainChefAgenceRepo.save(res);
-        } else if ("CHEF_REGION".equalsIgnoreCase(role)) {
-            String nomRegion = (String) source;
-            GainChefRegion res = new GainChefRegion(null, nomRegion, rang, score, montant, challenge);
-            gainChefRegionRepo.save(res);
         }
     }
 
-    private boolean matchesCondition(String typeContrat, double prime, String packs, String produits, List<Condition> conditions) {
-        for (Condition cond : conditions) {
-            // Vérifie si AU MOINS un produit du condition est dans la chaîne produits
-            boolean produitOk = false;
-            if (produits != null && !produits.isEmpty()) {
-                for (Produit p : cond.getProduits()) {
-                    if (produits.contains(p.getName())) {
-                        produitOk = true;
-                        break;
-                    }
+    private double calculerGainSelonType(int rang, int score, double totalPrime, String typeGain, RolePaliers rolePalier) {
+        if (typeGain.equals("classement")) {
+            int cumul = 0;
+            for (PalierClassement palier : rolePalier.getPalierClassements()) {
+                cumul += palier.getNbr();
+                if (rang <= cumul) return palier.getMontant();
+            }
+            return 0;
+
+        } else if (typeGain.equals("palier")) {
+            for (PalierIntervalle palier : rolePalier.getPalierIntervalles()) {
+                if (score >= palier.getMin() && score <= palier.getMax()) {
+                    return palier.getMontant();
                 }
             }
+            return 0;
 
-            // Vérifie si AU MOINS un pack du condition est dans la chaîne packs
-            boolean packOk = false;
-            if (packs != null && !packs.isEmpty()) {
-                for (Pack p : cond.getPacks()) {
-                    if (packs.contains(p.getName())) {
-                        packOk = true;
-                        break;
-                    }
+        } else if (typeGain.equals("commission")) {
+            for (PalierCommission c: rolePalier.getCommissions()) {
+                if (score >= c.getMin() && score <= c.getMax()) {
+                    return totalPrime * (c.getPourcentage() / 100.0);
                 }
             }
-
-            // Vérifie le typeContrat et la prime
-            boolean contratOk = cond.getTypeContrat() == null ||
-                    (typeContrat != null && typeContrat.equalsIgnoreCase(cond.getTypeContrat()));
-
-            if (contratOk && prime >= cond.getPrime() && (produitOk || packOk)) {
-                return true;
-            }
+            return 0;
         }
-        return false;
+
+        return 0;
     }
 
 
-    private int calculerScore(String packs, String typeContrat, Double prime, List<ScoreRule> rules) {
-        int score = 0;
-        for (ScoreRule sr : rules) {
-            if ("pack".equalsIgnoreCase(sr.getTypeScore()) && packs != null && packs.contains(sr.getPack())) score += sr.getPoint();
-            if ("typeContrat".equalsIgnoreCase(sr.getTypeScore()) && typeContrat != null && typeContrat.equalsIgnoreCase(sr.getTypeContrat())) score += sr.getPoint();
-            if ("revenu".equalsIgnoreCase(sr.getTypeScore()) && prime >= sr.getRevenu()) score += sr.getPoint();
-        }
-        return score;
+/******** gain********/
+
+    private Long getChallengeIdByName(String challengeName) {
+        return challengeRepository.findByName(challengeName)
+                .orElseThrow(() -> new RuntimeException("Challenge introuvable"))
+                .getId();
+    }
+
+    public List<GainAgent> getGainsAgents(String challengeName) {
+        return gainAgentRepository.findByChallengeId(getChallengeIdByName(challengeName));
+    }
+
+    public List<GainSalarie> getGainsSalaries(String challengeName) {
+        return gainSalarieRepository.findByChallengeId(getChallengeIdByName(challengeName));
+    }
+
+    public List<GainChefAgence> getGainsChefsAgence(String challengeName) {
+        return gainChefAgenceRepository.findByChallengeId(getChallengeIdByName(challengeName));
+    }
+
+    public List<GainChefRegion> getGainsChefsRegion(String challengeName) {
+        return gainChefRegionRepository.findByChallengeId(getChallengeIdByName(challengeName));
     }
 }

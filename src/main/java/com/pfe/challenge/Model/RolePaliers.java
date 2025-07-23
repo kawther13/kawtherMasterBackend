@@ -3,6 +3,7 @@ package com.pfe.challenge.Model;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -27,14 +28,14 @@ public class RolePaliers {
     private Challenge challenge;
 
     @OneToMany(mappedBy = "rolePalier", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonBackReference
+    @JsonIgnore
     private List<PalierClassement> palierClassements = new ArrayList<>();
 
     @OneToMany(mappedBy = "rolePalier", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference
+    @JsonIgnore
     private List<PalierIntervalle> palierIntervalles = new ArrayList<>();
 
     @OneToMany(mappedBy = "rolePalier", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference
+    @JsonIgnore
     private List<PalierCommission> commissions = new ArrayList<>();
 }

@@ -1,2 +1,16 @@
-package com.pfe.challenge.Repository;public interface NotificationRepository {
+package com.pfe.challenge.Repository;
+
+import com.pfe.challenge.Model.Notification;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+@Repository
+public interface NotificationRepository extends JpaRepository<Notification, Long> {
+    // ✅ Toutes les notifications non lues pour un participant donné
+    List<Notification> findByDestinataire_CodeParAndVueFalse(String codePar);
+
+    // Optionnel : toutes les notifications (lues ou non)
+    List<Notification> findByDestinataire_CodePar(String codePar);
 }
+

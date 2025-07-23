@@ -1,5 +1,6 @@
 package com.pfe.challenge.Model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -14,13 +15,15 @@ public class Participation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private int codeAgence;     // pris depuis Agence
-    private String nom;         // nom agence
-    private String email;       // mail agence
-    private String region;
-    private String typeAgence;  // "AGENT", "COMMERCANT", etc.
-    private String etat = "EN_ATTENTE"; // EN_ATTENTE ou ACCEPTE
+    private String codePar;     // identifiant du participant (lié à Participant.codePar)
+    private String nom;         // nom du participant
+    private String email;       // email du participant
+    private String role;        // rôle : AGENT, SALARIE, etc.
+    private String region;      // région géographique
+    private String etat;        // EN_ATTENTE, ACCEPTE, REFUSE
 
     @ManyToOne
+    @JoinColumn(name = "challenge_id")
+    @JsonBackReference
     private Challenge challenge;
 }
