@@ -24,7 +24,10 @@ public class Condition {
         @GeneratedValue(strategy = GenerationType.IDENTITY)
         private Long id;
 
-        private String typeContrat;
+        @ManyToOne
+
+        @JoinColumn(name = "type_contrat_id")
+        private TypeContrat typeContrat;
         private float prime;
 
         @ManyToMany

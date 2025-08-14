@@ -30,6 +30,26 @@ public class ClassementServiceImpl implements ClassementService {
         Map<String, List<StatistiqueParticipant>> statsParRole =
                 challengeStatistiqueService.calculerStatistiques(challengeName);
 
+
+
+// Parcourir chaque rôle
+        for (Map.Entry<String, List<StatistiqueParticipant>> entry : statsParRole.entrySet()) {
+            String role = entry.getKey();
+            List<StatistiqueParticipant> stats = entry.getValue();
+
+            System.out.println("==== Rôle : " + role + " ====");
+
+            // Parcourir les statistiques du rôle
+            for (StatistiqueParticipant stat : stats) {
+                System.out.println("CodePar : " + stat.getCodePar());
+                System.out.println("Nom : " + stat.getScore());
+                System.out.println("Nombre de contrats : " + stat.getNombreContrats());
+                System.out.println("Prime totale : " + stat);
+                System.out.println("----------------------");
+            }
+        }
+
+
         // 🔹 2. Récupérer challengeId à partir d'une statistique si possible
         Long challengeId = statsParRole.values().stream()
                 .flatMap(List::stream)

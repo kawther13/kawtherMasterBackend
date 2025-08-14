@@ -19,5 +19,24 @@ public interface ParticipationRepository  extends JpaRepository<Participation, L
     List<Participation> findByEtatAndChallenge(@Param("etat") String etat,
                                                @Param("challenge") Challenge challenge);
 
+    long countByChallenge_IdAndEtat(Long challengeId, String etat);
+    List<Participation> findByChallenge_IdAndEtat(Long challengeId, String etat);
+
+
+    Long countByCodeParAndEtat(String codePar, String etat);
+
+    @Query("SELECT p.challenge FROM Participation p WHERE p.codePar = :codePar AND p.etat = :etat")
+    List<Challenge> findChallengesByCodeParAndEtat(String codePar, String etat);
+
+
+    @Query("SELECT p.challenge FROM Participation p WHERE p.codePar = :codePar")
+    List<Challenge> findChallengesByCodePar(String codePar);
+
+    @Query("SELECT p.challenge FROM Participation p " +
+            "WHERE p.codePar = :codePar AND p.etat = :etat " +
+            "ORDER BY p.challenge.dateDebut ASC")
+    List<Challenge> findChallengesByParticipantAndEtat(@Param("codePar") String codePar,
+                                                       @Param("etat") String etat);
 
 }
+

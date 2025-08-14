@@ -57,7 +57,7 @@ public class TransactionVerificationService {
                 if ("AGENT".equalsIgnoreCase(c.getRole()) && "AGENT".equalsIgnoreCase(t.getTypeAgence())) {
                     if (t.getNbrContrat() >= c.getNbrContrat()
                             && t.getPrime() >= c.getPrime()
-                            && t.getTypeContrat().equalsIgnoreCase(c.getTypeContrat())) {
+                            && t.getTypeContrat().equalsIgnoreCase(c.getTypeContrat().getLibelle())) {
 
                         ListeGainAgent gain = new ListeGainAgent(
                                 null,
@@ -80,7 +80,7 @@ public class TransactionVerificationService {
                 if ("COMMERCANT".equalsIgnoreCase(c.getRole()) && "COMMERCANT".equalsIgnoreCase(t.getTypeAgence())) {
                     if (t.getNbrContrat() >= c.getNbrContrat()
                             && t.getPrime() >= c.getPrime()
-                            && t.getTypeContrat().equalsIgnoreCase(c.getTypeContrat())) {
+                            && t.getTypeContrat().equalsIgnoreCase(c.getTypeContrat().getLibelle())) {
 
                         ListeGainCommercial gain = new ListeGainCommercial(
                                 null,

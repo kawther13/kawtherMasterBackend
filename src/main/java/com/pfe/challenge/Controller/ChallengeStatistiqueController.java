@@ -21,6 +21,7 @@ public class ChallengeStatistiqueController {
 
     @GetMapping("/{challengeName}")
     public ResponseEntity<Map<String, List<StatistiqueParticipant>>> getStatistiques(@PathVariable String challengeName) {
+
         Map<String, List<StatistiqueParticipant>> statistiques = challengeStatistiqueService.calculerStatistiques(challengeName);
         return ResponseEntity.ok(statistiques);
     }

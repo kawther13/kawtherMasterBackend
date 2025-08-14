@@ -43,7 +43,7 @@ public class AuthService {
         }
 
         // 2. Recherche de l'utilisateur
-        User user = userRepository.findByUsername(username);
+        User user = userRepository.findByUsername(username).get();
         if (user == null) {
             response.put("success", false);
             response.put("message", "Nom d'utilisateur ou mot de passe incorrect");

@@ -2,8 +2,10 @@ package com.pfe.challenge.Service.implimentation;
 
 import com.pfe.challenge.Model.Challenge;
 import com.pfe.challenge.Model.ScoreRule;
+import com.pfe.challenge.Model.TypeScore;
 import com.pfe.challenge.Repository.ChallengeRepository;
 import com.pfe.challenge.Repository.ScoreRuleRepository;
+import com.pfe.challenge.Repository.TypeScoreRepository;
 import com.pfe.challenge.Service.ScoreRuleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,12 +18,28 @@ public class ScoreRuleServiceImpl  implements ScoreRuleService {
     private ScoreRuleRepository scoreRuleRepository;
     @Autowired
     private ChallengeRepository challengeRepository;
+    @Autowired
+    private TypeScoreRepository typeScoreRepository;
 
     @Override
     public ScoreRule save(ScoreRule scoreRule) {
+        // 0️⃣ Vérification de présence de TypeScore
+        if (scoreRule.getTypeScore() == null || scoreRule.getTypeScore().getId() == null) {
+            throw new IllegalArgumentException("TypeScore ID est requis");
+        }
 
-        // 1️⃣ Valider la cohérence
-        switch (scoreRule.getTypeScore()) {
+        // ✅ 1. Charger le TypeScore complet depuis la base
+        TypeScore typeScore = typeScoreRepository.findById(scoreRule.getTypeScore().getId())
+                .orElseThrow(() -> new RuntimeException("TypeScore non trouvé"));
+
+        // ✅ 2. Réassigner l'objet complet
+        scoreRule.setTypeScore(typeScore);
+
+        // ✅ 3. Lire le libellé maintenant sans risque
+        String type = typeScore.getLibelle().toLowerCase();
+
+        // ✅ 4. Appliquer la logique métier en fonction du type de score
+        switch (type) {
             case "pack":
                 scoreRule.setRevenu(null);
                 scoreRule.setTypeContrat(null);
@@ -30,29 +48,28 @@ public class ScoreRuleServiceImpl  implements ScoreRuleService {
                 scoreRule.setPack(null);
                 scoreRule.setTypeContrat(null);
                 break;
-            case "typeContrat":
+            case "typecontrat":
                 scoreRule.setPack(null);
                 scoreRule.setRevenu(null);
                 break;
             default:
-                throw new IllegalArgumentException("Type de score invalide : " + scoreRule.getTypeScore());
+                throw new IllegalArgumentException("Type de score invalide : " + type);
         }
 
-        // 2️⃣ Vérifier que challenge est bien présent (via son id seulement)
+        // ✅ 5. Charger Challenge (id obligatoire)
         if (scoreRule.getChallenge() == null || scoreRule.getChallenge().getId() == null) {
             throw new IllegalArgumentException("Challenge ID est requis");
         }
 
-        // 3️⃣ Récupérer le Challenge complet
         Challenge challenge = challengeRepository.findById(scoreRule.getChallenge().getId())
                 .orElseThrow(() -> new RuntimeException("Challenge non trouvé"));
 
-        // 4️⃣ L’attacher correctement
         scoreRule.setChallenge(challenge);
 
-        // 5️⃣ Sauvegarder
+        // ✅ 6. Sauvegarder
         return scoreRuleRepository.save(scoreRule);
     }
+
 
 
     @Override
@@ -68,14 +85,37 @@ public class ScoreRuleServiceImpl  implements ScoreRuleService {
 
     @Override
     public ScoreRule update(Long id, ScoreRule scoreRule) {
+        // 1️⃣ Vérifier et récupérer la ScoreRule existante
         ScoreRule existing = findById(id);
-        existing.setTypeScore(scoreRule.getTypeScore());
+
+        // 2️⃣ Recharger le TypeScore complet (avec libellé)
+        if (scoreRule.getTypeScore() == null || scoreRule.getTypeScore().getId() == null) {
+            throw new IllegalArgumentException("TypeScore ID est requis");
+        }
+
+        TypeScore typeScore = typeScoreRepository.findById(scoreRule.getTypeScore().getId())
+                .orElseThrow(() -> new RuntimeException("TypeScore introuvable avec id : " + scoreRule.getTypeScore().getId()));
+
+        // 3️⃣ Recharger le Challenge (obligatoire aussi)
+        if (scoreRule.getChallenge() == null || scoreRule.getChallenge().getId() == null) {
+            throw new IllegalArgumentException("Challenge ID est requis");
+        }
+
+        Challenge challenge = challengeRepository.findById(scoreRule.getChallenge().getId())
+                .orElseThrow(() -> new RuntimeException("Challenge non trouvé avec id : " + scoreRule.getChallenge().getId()));
+
+        // 4️⃣ Mettre à jour tous les champs nécessaires
+        existing.setTypeScore(typeScore);
+        existing.setChallenge(challenge);
         existing.setPack(scoreRule.getPack());
         existing.setRevenu(scoreRule.getRevenu());
         existing.setTypeContrat(scoreRule.getTypeContrat());
         existing.setPoint(scoreRule.getPoint());
+
+        // 5️⃣ Réutiliser la méthode save qui contient déjà la logique métier
         return save(existing);
     }
+
 
     @Override
     public void delete(Long id) {

@@ -10,13 +10,14 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class TacheAutomatique {
+
 @Autowired
     NotificationService notificationService;
     @Autowired
     private GagnantService gagnantService;
     @Autowired
     private GainAttributionService gainAttributionService;
-    @Transactional
+   /** @Transactional
     @Scheduled(fixedRate = 100000)
     public void lancerTacheAutomatique() {
         System.out.println("Tâche automatique exécutée à " + java.time.LocalTime.now());
@@ -37,6 +38,6 @@ ch="Challenge_juillet";
     @Scheduled(cron = "0 14 13 * * *")//  pour 9h du matin
     public void envoyerEmailsClassement(){
         notificationService.envoyerEmailsClassement();
-    }
+    }**/
 
 }

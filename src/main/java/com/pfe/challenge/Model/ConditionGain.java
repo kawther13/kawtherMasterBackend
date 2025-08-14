@@ -18,7 +18,9 @@ public class ConditionGain {
     private Long id;
 
     private String role;
-    private String typeContrat;
+    @ManyToOne
+    @JoinColumn(name = "type_contrat_id") // nom de la colonne FK dans la table condition_gain
+    private TypeContrat typeContrat;
     private int nbrContrat;
     private double prime;
 

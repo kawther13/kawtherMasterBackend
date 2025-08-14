@@ -1,6 +1,7 @@
 package com.pfe.challenge.Model;
 
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
@@ -12,28 +13,28 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
-
-
-
 public class ScoreRule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-    private String typeScore; // pack, revenu, typeContrat
-
-    private String pack;         // si typeScore = "pack"
     private Double revenu;       // si typeScore = "revenu"
-    private String typeContrat;  // si typeScore = "typeContrat"
+    private Integer point;
 
-    private Integer point;       // nombre de points
-
-    // Relation optionnelle avec Challenge
     @ManyToOne
     @JoinColumn(name = "challenge_id")
-    @JsonIgnore
+@JsonBackReference
     private Challenge challenge;
 
+    @ManyToOne
+    @JoinColumn(name = "type_score_id", nullable = false)
+    private TypeScore typeScore;
+
+    @ManyToOne
+    @JoinColumn(name = "type_contrat_id")
+    private TypeContrat typeContrat; // ⬅️ relation dynamique
+
+    @ManyToOne(fetch = FetchType.EAGER) // ✅ Charger directement pour éviter null
+    @JoinColumn(name = "pack_id")
+    private Pack pack; // ⬅️ relation dynamique
 }
